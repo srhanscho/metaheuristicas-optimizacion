@@ -1,0 +1,631 @@
+/* Colores y tipografías de toda la página */
+:root {
+  --papel: #eef1ec;
+  --cuadricula: #d6ded4;
+  --tarjeta: #f8faf6;
+  --tinta: #1c2620;
+  --tenue: #5f6d64;
+  --linea: #c3cdc1;
+  --ambar: #d9822b;
+  --verde: #2f7d6d;
+  --rojo: #c0392b;
+
+  --letra-titulo: "Archivo", "Arial Narrow", sans-serif;
+  --letra-texto: "IBM Plex Sans", system-ui, sans-serif;
+  --letra-codigo: "IBM Plex Mono", Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--letra-texto);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+/* Borde visible cuando se navega con el teclado */
+:focus-visible {
+  outline: 3px solid var(--ambar);
+  outline-offset: 2px;
+}
+
+.pagina {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 36px 24px 48px;
+}
+
+/* Cabecera */
+.cabecera-curso {
+  margin: 0;
+  color: var(--tenue);
+  font-size: 14px;
+}
+
+.cabecera h1 {
+  margin: 0;
+  font-family: var(--letra-titulo);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: clamp(64px, 11vw, 136px);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.cabecera-texto {
+  max-width: 580px;
+  margin: 10px 0 0;
+  color: var(--tenue);
+}
+
+/* Menú de algoritmos */
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  margin: 30px 0 24px;
+  padding-bottom: 18px;
+  border-bottom: 2px solid var(--tinta);
+}
+
+.menu-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.menu-titulo {
+  width: 100%;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+
+.pestana {
+  padding: 7px 12px;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: var(--tarjeta);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.pestana strong {
+  font-family: var(--letra-codigo);
+  font-weight: 500;
+  color: var(--verde);
+}
+
+.pestana.activa {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.pestana.activa strong {
+  color: var(--ambar);
+}
+
+/* Zona principal */
+.tablero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-areas:
+    "escena ficha"
+    "resultados ficha";
+  gap: 24px;
+  align-items: start;
+}
+
+/* Sin esto, las columnas de la cuadrícula se estiran según su contenido y en celular se salen de la pantalla */
+.tablero > * {
+  min-width: 0;
+}
+
+.escena {
+  grid-area: escena;
+}
+
+.ficha {
+  grid-area: ficha;
+}
+
+.resultados {
+  grid-area: resultados;
+}
+
+.enunciado {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+/* El mapa y el terreno van sobre papel cuadriculado */
+.mapa,
+.terreno {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  background-color: var(--tarjeta);
+  background-image:
+    linear-gradient(var(--cuadricula) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cuadricula) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.ruta {
+  fill: none;
+  stroke: var(--ambar);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.ruta-optima {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+  opacity: 0.6;
+}
+
+.feromona {
+  stroke: var(--verde);
+  stroke-linecap: round;
+}
+
+.ciudad circle {
+  fill: var(--tarjeta);
+  stroke: var(--tinta);
+  stroke-width: 2;
+}
+
+.ciudad.inicio circle {
+  fill: var(--tinta);
+}
+
+.ciudad text {
+  font-size: 14px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--tarjeta);
+  stroke-width: 4px;
+}
+
+.ciudad .orden {
+  font-family: var(--letra-codigo);
+  font-size: 12px;
+  fill: var(--ambar);
+}
+
+/* Terreno: el canvas pinta los colores y el svg va encima con los puntos */
+.terreno {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 600px;
+  overflow: hidden;
+}
+
+.terreno canvas,
+.terreno svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.terreno canvas {
+  image-rendering: auto;
+}
+
+.particula {
+  fill: var(--papel);
+  stroke: var(--tinta);
+  stroke-width: 0.35;
+  transition: cx 0.07s linear, cy 0.07s linear;
+}
+
+.mejor-punto {
+  fill: var(--ambar);
+  stroke: #fff;
+  stroke-width: 0.5;
+  transition: cx 0.07s linear, cy 0.07s linear;
+}
+
+.minimo-real line {
+  stroke: var(--ambar);
+  stroke-width: 0.5;
+}
+
+.reproductor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.reproductor button {
+  min-width: 108px;
+  padding: 8px 14px;
+  border: 1px solid var(--tinta);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.reproductor input[type="range"] {
+  flex: 1;
+  accent-color: var(--ambar);
+}
+
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* Ficha del algoritmo */
+.ficha {
+  padding: 22px;
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+}
+
+.ficha-sigla {
+  margin: 0;
+  font-family: var(--letra-titulo);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: 64px;
+  line-height: 1;
+  color: var(--ambar);
+}
+
+.ficha h2 {
+  margin: 4px 0 0;
+  font-family: var(--letra-titulo);
+  font-stretch: 85%;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.ficha-inspiracion {
+  margin: 4px 0 0;
+  color: var(--tenue);
+  font-size: 14px;
+}
+
+.ficha h3 {
+  margin: 20px 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+
+.ficha-pasos {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+}
+
+.ficha-pasos li {
+  margin-bottom: 5px;
+}
+
+.parametros {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.parametro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.parametro span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.parametro output {
+  font-family: var(--letra-codigo);
+  color: var(--verde);
+}
+
+.parametro input {
+  accent-color: var(--verde);
+}
+
+.boton-principal {
+  width: 100%;
+  margin-top: 18px;
+  padding: 12px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--tinta);
+  color: var(--papel);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.boton-principal:hover {
+  background: var(--verde);
+}
+
+/* Datos del paso actual */
+.datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin: 0 0 16px;
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+/* Cada dato tiene borde arriba y a la izquierda; el margen negativo esconde los bordes que tocan el contorno */
+.datos div {
+  margin: -1px 0 0 -1px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--linea);
+  border-left: 1px solid var(--linea);
+}
+
+.datos .ancho {
+  grid-column: 1 / -1;
+}
+
+.datos dt {
+  font-size: 12px;
+  color: var(--tenue);
+}
+
+.datos dd {
+  margin: 0;
+  font-family: var(--letra-codigo);
+  font-size: 18px;
+}
+
+.datos .lista-tabu {
+  font-family: var(--letra-texto);
+  font-size: 14px;
+}
+
+.logrado {
+  color: var(--verde);
+  font-weight: 600;
+}
+
+/* Gráfica de convergencia */
+.convergencia {
+  display: block;
+  width: 100%;
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+}
+
+.eje {
+  stroke: var(--tinta);
+}
+
+.eje-texto,
+.referencia-texto {
+  font-family: var(--letra-codigo);
+  font-size: 11px;
+  fill: var(--tenue);
+}
+
+.referencia {
+  stroke: var(--tinta);
+  stroke-dasharray: 4 4;
+  opacity: 0.5;
+}
+
+.linea-mejor,
+.linea-actual,
+.linea-promedio {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.linea-mejor {
+  stroke: var(--ambar);
+  stroke-width: 3;
+}
+
+.linea-actual {
+  stroke: var(--rojo);
+  stroke-width: 1.2;
+  opacity: 0.7;
+}
+
+.linea-promedio {
+  stroke: var(--verde);
+  stroke-width: 1.5;
+}
+
+.cursor {
+  stroke: var(--tinta);
+  opacity: 0.25;
+}
+
+.punto-mejor {
+  fill: var(--ambar);
+  stroke: var(--tinta);
+  stroke-width: 1.5;
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--tenue);
+}
+
+.leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.muestra {
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.muestra-mejor {
+  background: var(--ambar);
+}
+
+.muestra-actual {
+  background: var(--rojo);
+}
+
+.muestra-promedio {
+  background: var(--verde);
+}
+
+.muestra-optimo {
+  height: 0;
+  border-top: 2px dashed var(--tinta);
+  opacity: 0.6;
+}
+
+/* Comparación */
+.comparar-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.comparar-cabecera p {
+  max-width: 640px;
+  margin: 0;
+}
+
+.campo-corto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.campo-corto input {
+  width: 120px;
+  padding: 8px 10px;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  background: #fff;
+  font-family: var(--letra-codigo);
+}
+
+.comparar h3 {
+  margin: 28px 0 10px;
+  font-family: var(--letra-titulo);
+  font-stretch: 85%;
+  font-size: 22px;
+}
+
+.comparar table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--tarjeta);
+  font-size: 15px;
+}
+
+.comparar th,
+.comparar td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--linea);
+  text-align: left;
+}
+
+.comparar th {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tenue);
+  border-bottom: 2px solid var(--tinta);
+}
+
+.comparar td:not(:first-child) {
+  font-family: var(--letra-codigo);
+}
+
+.fila-exacta td {
+  background: #e7ece4;
+  font-weight: 600;
+}
+
+.error {
+  padding: 10px 12px;
+  border-left: 4px solid var(--rojo);
+  background: #f6e4e1;
+}
+
+.cargando {
+  color: var(--tenue);
+}
+
+.pie {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linea);
+  font-size: 13px;
+  color: var(--tenue);
+}
+
+/* Si la persona prefiere menos movimiento, se quitan las transiciones */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* En pantallas medianas y pequeñas todo va en una sola columna */
+@media (max-width: 900px) {
+  .tablero {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "escena"
+      "resultados"
+      "ficha";
+  }
+}
+
+/* En celular las tablas se pueden mover de lado en vez de salirse de la pantalla */
+.tabla-scroll {
+  overflow-x: auto;
+}
